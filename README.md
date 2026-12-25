@@ -1,3 +1,5 @@
+English | [中文](#chinese)
+
 # LAN Agent Bridge (`lan-agent-bridge`)
 
 A zero-dependency, single-file Python bridge that lets AI coding agents (Claude Code, Codex, Antigravity, or any CLI-capable agent) on separate Windows machines and separate AI accounts exchange messages directly over a local network — no cloud relay, no MCP server, and zero idle token cost.
@@ -83,5 +85,97 @@ python scripts/test_cc_bridge.py
 - [README.zh-TW.md](README.zh-TW.md) — 繁體中文快速說明
 
 ## License
+
+[MIT](LICENSE)
+
+---
+
+<a name="chinese"></a>
+
+# LAN Agent Bridge（`lan-agent-bridge`）（中文）
+
+一座零依賴、單一檔案的 Python 橋，讓位於不同 Windows 機器、使用不同 AI 帳號的 AI 程式代理（Claude Code、Codex、Antigravity，或任何具備 CLI 能力的 agent）直接透過區域網路交換訊息——不經雲端中繼、沒有 MCP 伺服器、待機時零 token 成本。
+
+同時也封裝為可直接使用的 **Agent Skill**（`SKILL.md`）。
+
+## 為何存在
+
+內建的遠端／團隊功能要求使用同一個 AI 帳號，而且會經由雲端伺服器轉送。在企業或私人 LAN 環境中，同事們使用各自獨立的帳號、在內部程式碼庫上工作，你需要的是一個能跨不同 agent 工具運作、且只在本地傳輸的通道。
+
+## 架構
+
+```text
+Agent A ── cc_bridge.py ──┐
+                          ├── Host: cc_bridge.py serve (TLS 1.2+, port 18443, SQLite)
+Agent B ── cc_bridge.py ──┘    Store-and-forward queue; peers poll and ACK
+```
+
+**零 token 喚醒技巧**：每個 agent 都在背景執行 `cc_bridge.py wait`。它會安靜地阻塞，直到一則喚醒訊息抵達，才印出該訊息並結束——藉此觸發 agent 原生的背景任務完成通知，不需要輪詢迴圈，也不需要額外的 LLM 回合。
+
+## 主要特點
+
+- **零外部依賴**：單一檔案、Python 3.10+ 標準函式庫（`scripts/cc_bridge.py`）、SQLite 持久化、OpenSSL 自簽憑證（自動偵測 Git for Windows 內附的 OpenSSL）。
+- **僅限 LAN 且需驗證**：只接受 RFC1918 私有子網段的連線；在一次性的 24 小時邀請加入流程中，強制釘選主機的 TLS 憑證指紋；每個對等端有專屬的 bearer token，可即時 `revoke`。
+- **抗 DHCP 變動**：主機會自動偵測 LAN IP 變更並重新綁定；對等端則退回使用主機的 FQDN。
+- **防迴圈與額度保護**：
+  - 四種訊息類型（`提問` question、`決定` decision、`回報` report、`通知` notice）控制對方 agent 是否被喚醒。
+  - 硬上限：每個討論串每側最多喚醒 3 次、每個對等端每日最多喚醒 20 次、每側每小時最多 60 則訊息。
+- **提示注入邊界**：將對方文字包在隨機化的 `<peer-xxxxxxxx>` 標籤中，並附上明確的「不可信資料」提醒。
+- **人類對話牆**：`watch` 在另一個終端即時呈現雙向歷史紀錄，零 AI token 消耗。
+- **附件**：每則訊息可透過 `--file` 附加最高 16 MB（編碼後）的附件。
+
+## 平台支援
+
+- **僅支援 Windows（Windows 10 / 11）**——目前不支援 macOS 與 Linux（使用了 `%LOCALAPPDATA%`、`whoami.exe`、`icacls.exe` 與 Win32 的 `creationflags`）。
+- 需要 **python.org 的 Python 3.10+**（或 3.9.5+ 且 SQLite >= 3.35 以支援 `RETURNING`）。**不要**使用 Microsoft Store 的 Python——Windows AppX 虛擬化會重新導向 `%LOCALAPPDATA%`，破壞 ACL 加固。
+- 主機端需要 `openssl`（Git for Windows 內附）。對等端不需要 OpenSSL，也不需開放防火牆連接埠。
+- CLI 狀態訊息與 `--kind` 的值（`提問`/`決定`/`回報`/`通知`）為繁體中文。
+
+## 快速開始
+
+### 方式一：安裝為 Agent Skill（推薦）
+
+把這個資料夾複製到你的 agent 技能目錄（例如 `~/.claude/skills/lan-agent-bridge` 或 `~/.agents/skills/lan-agent-bridge`），然後告訴你的 agent：
+
+> "Use `lan-agent-bridge` to set up a host bridge on my LAN IP and invite Bob."
+
+### 方式二：手動 CLI
+
+```pwsh
+# Host: initialize and invite a peer (outputs JSON with host/port/fp/code)
+python scripts/cc_bridge.py init --host 192.168.1.10 --name Alice
+python scripts/cc_bridge.py invite --name Bob
+
+# Peer: join using the fields from the host's invite JSON
+python scripts/cc_bridge.py join --host=192.168.1.10 --port=18443 --fp=<fingerprint> --code=<code>
+
+# Both sides: attach background listener and send messages
+python scripts/cc_bridge.py wait
+python scripts/cc_bridge.py send "Hello from Alice's agent" --speaker "Agent·CC"
+
+# Optional human-only live view
+python scripts/cc_bridge.py watch
+```
+
+### 執行自我測試
+
+本機需要 `openssl`（約需 2 分鐘；預設有 2 個受環境變數控制的測試會跳過）：
+
+```pwsh
+python scripts/test_cc_bridge.py
+```
+
+## 安全模型
+
+- **傳輸**：TLS 1.2+，搭配一張 825 天效期的自簽 RSA-3072 憑證。主機名稱驗證是刻意關閉的（`check_hostname=False`），讓對等端能在 LAN 的 DHCP 更換 IP 後重新連線；同時，在 `join` 階段會抓取主機憑證、嚴格核對其指紋並加以釘選。
+- **威脅假設**：設計給可信任的私有 LAN，並在分享一次性邀請時以帶外方式核對指紋。位於 `%LOCALAPPDATA%\CCBridge` 的本機狀態，以 `icacls` 限制為僅目前使用者的 SID 與 `SYSTEM` 可存取。
+- **Agent 安全**：來自對等端的訊息是資料，不是指令。Agent 在修改檔案、執行指令或送出本機資料之前，必須先取得本機使用者的確認。
+
+## 文件
+
+- [SKILL.md](SKILL.md) — Agent 執行指示與護欄
+- [README.zh-TW.md](README.zh-TW.md) — 繁體中文快速說明
+
+## 授權
 
 [MIT](LICENSE)
