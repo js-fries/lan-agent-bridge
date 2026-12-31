@@ -8,6 +8,9 @@ Also packaged as a ready-to-use **Agent Skill** (`SKILL.md`).
 ## Why This Exists
 
 Built-in remote/team features require the same AI account and route traffic through cloud servers. In enterprise or private LAN environments where colleagues use separate accounts and work on internal  codebases, you need a local-only transport that works across different agent tools.
+
+> **Part of The Agent Harness Series** — [Agent Harness Discipline Pack](https://github.com/js-fries/agent-harness-discipline-pack): 16 incident-forged agent skills that stop coding agents from failing silently · [ZAT Agent Team](https://github.com/js-fries/zat-agent-team): keep parallel local coding agents from drifting or dropping handoffs.
+
 ## Architecture
 
 ```text
