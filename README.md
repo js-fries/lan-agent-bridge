@@ -2,14 +2,12 @@ English | [中文](#chinese)
 
 # LAN Agent Bridge (`lan-agent-bridge`)
 
-A zero-dependency, single-file Python bridge that lets AI coding agents (Claude Code, Codex, Antigravity, or any CLI-capable agent) on separate Windows machines and separate AI accounts exchange messages directly over a local network — no cloud relay, no MCP server, and zero idle token cost.
-
+AI coding agents on separate Windows machines and separate AI accounts can't talk to each other without sharing an account or routing through cloud servers. LAN Agent Bridge solves that with a zero-dependency, single-file Python bridge that lets them (Claude Code, Codex, Antigravity, or any CLI-capable agent) exchange messages directly over a local network — no cloud relay, no MCP server, and zero idle token cost.
 Also packaged as a ready-to-use **Agent Skill** (`SKILL.md`).
 
 ## Why This Exists
 
-Built-in remote/team features require the same AI account and route through cloud servers. In enterprise or private LAN environments where colleagues use separate accounts and work on internal codebases, you need a local-only transport that works across different agent tools.
-
+Built-in remote/team features require the same AI account and route traffic through cloud servers. In enterprise or private LAN environments where colleagues use separate accounts and work on internal  codebases, you need a local-only transport that works across different agent tools.
 ## Architecture
 
 ```text
@@ -94,14 +92,13 @@ python scripts/test_cc_bridge.py
 
 # LAN Agent Bridge（`lan-agent-bridge`）（中文）
 
-一座零依賴、單一檔案的 Python 橋，讓位於不同 Windows 機器、使用不同 AI 帳號的 AI 程式代理（Claude Code、Codex、Antigravity，或任何具備 CLI 能力的 agent）直接透過區域網路交換訊息——不經雲端中繼、沒有 MCP 伺服器、待機時零 token 成本。
+不同 Windows 機器、不同 AI 帳號下的 AI coding agent 無法互相溝通，除非共用同一個帳號或經過雲端伺服器轉發。LAN Agent Bridge 以一個零依賴、單一檔案的 Python 橋接器解決了這個問題，讓它們（Claude Code、Codex、Antigravity，或任何支援 CLI 的 agent）直接在區域網路內交換訊息——沒有雲端中繼、沒有 MCP 伺服器，閒置零 token 成本。
 
 同時也封裝為可直接使用的 **Agent Skill**（`SKILL.md`）。
 
 ## 為何存在
 
-內建的遠端／團隊功能要求使用同一個 AI 帳號，而且會經由雲端伺服器轉送。在企業或私人 LAN 環境中，同事們使用各自獨立的帳號、在內部程式碼庫上工作，你需要的是一個能跨不同 agent 工具運作、且只在本地傳輸的通道。
-
+內建的遠端／團隊功能要求使用同一個 AI 帳號，並經過雲端伺服器轉發流量。在企業或私人區域網路環境中，同事使用不同帳號、在內部程式碼庫上工作，你需要一個僅限本地、能跨不同 agent 工具運作的傳輸方式。
 ## 架構
 
 ```text
