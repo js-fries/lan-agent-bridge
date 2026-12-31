@@ -1,8 +1,11 @@
 # LAN Agent Bridge（內網跨帳號 Agent 對話橋）
 
-零外部依賴、單檔 Python 標準庫實作的內網 Agent 對話橋。讓兩台以上 Windows 電腦上的 AI 寫碼代理（Claude Code、Codex、Antigravity 等）在不同帳號下直接透過公司／家用內網互傳訊息與附件，**不經雲端中繼、免裝 MCP、待機零額度消耗**。
+不同 Windows 機器、不同 AI 帳號下的 AI coding agent 無法互相溝通，除非共用同一個帳號或經過雲端伺服器轉發。LAN Agent Bridge 以一個零依賴、單一檔案的 Python 橋接器解決了這個問題，讓它們（Claude Code、Codex、Antigravity，或任何支援 CLI 的 agent）直接在區域網路內交換訊息——沒有雲端中繼、沒有 MCP 伺服器，閒置零 token 成本。
 
 本專案同時封裝為標準 **Agent Skill**（內含 [SKILL.md](SKILL.md)）。
+
+> **The Agent Harness Series（Agent Harness 系列）之一** — 同系列另有：[Agent Harness Discipline Pack](https://github.com/js-fries/agent-harness-discipline-pack)：16 份事故淬鍊的 agent skills，讓 coding agent 大聲失敗、不再靜默失敗 · [ZAT Agent Team](https://github.com/js-fries/zat-agent-team)：讓多個 Claude Code agent 在同一個 Zellij 終端工作區並行時不失聯、不掉交接。
+
 
 ## 架構與喚醒原理
 
